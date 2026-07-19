@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Silver Ridge Strategic Message Studio — BUS4250</title>
+<style>
+  /* ============================================================
+     PALETTE — warm terracotta + slate blue + gold on cream
+     (bright mode only). Correct = teal, incorrect = rose, partial = amber.
+     ============================================================ */
+  :root{
+    --bg:#f6f1e8;
+    --surface:#ffffff;
+    --surface-2:#fbf6ee;
+    --ink:#2a2320;
+    --ink-soft:#584f48;
+    --ink-faint:#8b8077;
+    --line:#e7ddce;
+    --brand:#b8502e;          /* terracotta */
+    --brand-2:#3a5a8c;        /* slate blue */
+    --accent:#d99a2b;         /* gold */
+    --correct:#0f766e; --correct-bg:#e3f3f1;   /* teal */
+    --wrong:#c0334e;   --wrong-bg:#fbe8ec;      /* rose */
+    --partial:#b06a12; --partial-bg:#fbf0da;    /* amber */
+    --focus:#8a3d22;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(60,40,25,.05),0 8px 24px rgba(90,60,35,.08);
+    font-synthesis:none;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.62;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:960px;margin:0 auto;padding:22px 18px 64px;}
+
+  /* Header (text-only university name; NO logo / branding anywhere) */
+  .masthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .uni{font-weight:800;letter-spacing:-.01em;color:var(--brand);font-size:15px;}
+  .course-chip{margin-left:auto;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--brand-2);
+    background:#e8eef7;border:1px solid #cdddf0;padding:5px 10px;border-radius:999px;text-transform:uppercase;}
+
+  .hero{background:linear-gradient(130deg,#b8502e 0%,#c86a3a 52%,#d99a2b 150%);color:#fff;border-radius:var(--radius);
+    padding:26px 26px 24px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .hero .kick{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.12em;
+    text-transform:uppercase;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px;margin-bottom:12px;}
+  .hero h1{margin:.05em 0 .3em;font-size:clamp(22px,4.4vw,32px);line-height:1.12;letter-spacing:-.02em;}
+  .hero p{margin:0;max-width:70ch;color:#fdeee2;font-size:14.5px;} .hero .meta{margin-top:12px;font-size:12.5px;color:#fbe3cf;}
+
+  .stepper{list-style:none;display:flex;gap:6px;margin:0;padding:0;flex-wrap:wrap;}
+  .stepper li{flex:1 1 0;min-width:92px;display:flex;align-items:center;gap:7px;background:var(--surface);
+    border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:11px;color:var(--ink-faint);}
+  .stepper .dot{width:21px;height:21px;flex:0 0 21px;border-radius:6px;background:var(--surface-2);color:var(--ink-faint);
+    display:grid;place-items:center;border:1px solid var(--line);font-size:11px;font-weight:700;}
+  .stepper li[aria-current="step"]{border-color:var(--brand);box-shadow:0 0 0 2px #f0d6c8 inset;}
+  .stepper li[aria-current="step"] .dot{background:var(--brand);color:#fff;border-color:var(--brand);}
+  .stepper li.done{color:var(--ink);} .stepper li.done .dot{background:var(--correct-bg);color:var(--correct);border-color:#bfe3de;}
+  .stepper .lab{font-weight:600;line-height:1.1;}
+
+  .progress .meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-faint);margin:14px 0 6px;font-weight:600;flex-wrap:wrap;}
+  .bar{height:9px;background:#ece1d0;border-radius:999px;overflow:hidden;}
+  .bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--accent));border-radius:999px;transition:width .3s ease;}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 22px 24px;margin-top:16px;}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);margin:0 0 6px;}
+  h2.q{font-size:clamp(18px,3vw,22px);margin:0 0 8px;letter-spacing:-.01em;line-height:1.22;}
+  .lead{color:var(--ink-soft);margin:0 0 16px;}
+  .scenario{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin:0 0 16px;}
+  .scenario p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+  .goal{background:#e8eef7;border:1px solid #cdddf0;border-radius:11px;padding:13px 15px;margin:0 0 14px;font-weight:700;color:var(--brand-2);font-size:14.5px;}
+
+  .elgrid{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:0 0 6px;}
+  @media(max-width:640px){.elgrid{grid-template-columns:1fr;}}
+  .elc{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:flex;gap:11px;align-items:flex-start;}
+  .elc .n{flex:0 0 24px;width:24px;height:24px;border-radius:7px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;}
+  .elc .et{font-weight:700;font-size:14px;color:var(--ink);}
+
+  /* multi-select cards (audience focus) */
+  .cards{display:grid;gap:10px;grid-template-columns:1fr 1fr;}
+  @media(max-width:680px){.cards{grid-template-columns:1fr;}}
+  .selcard{position:relative;text-align:left;appearance:none;font:inherit;border:2px solid var(--line);background:#fff;border-radius:12px;
+    padding:13px 15px 13px 44px;cursor:pointer;transition:.12s;color:var(--ink);font-size:13.5px;font-weight:600;}
+  .selcard:hover{border-color:#e0b39f;background:var(--surface-2);}
+  .selcard:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .selcard .bx{position:absolute;left:13px;top:13px;width:22px;height:22px;border:2px solid #ccbca9;border-radius:6px;display:grid;place-items:center;color:#fff;background:#fff;}
+  .selcard .bx svg{width:14px;height:14px;opacity:0;}
+  .selcard.sel{border-color:var(--brand);background:#fbeee7;} .selcard.sel .bx{background:var(--brand);border-color:var(--brand);} .selcard.sel .bx svg{opacity:1;}
+  .selcard .mk{display:block;margin-top:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;}
+  .selcard.g-strong .mk{color:var(--correct);} .selcard.g-support .mk{color:var(--partial);} .selcard.g-exclude .mk{color:var(--wrong);}
+  .selcard.reveal.g-strong{border-color:#7fcbc3;} .selcard.reveal.g-support{border-color:#e6c483;} .selcard.reveal.g-exclude{border-color:#e6a3b1;}
+
+  /* evidence/opinion */
+  .eo{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 15px;margin-bottom:11px;}
+  .eo .st{font-size:14.5px;font-weight:600;color:var(--ink);font-style:italic;margin:0 0 10px;}
+  .twoseg{display:flex;gap:8px;flex-wrap:wrap;}
+  .twoseg button{appearance:none;font:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;}
+  .twoseg button:hover{border-color:#e0b39f;} .twoseg button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .twoseg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .eofb{display:none;margin-top:9px;border-radius:10px;padding:9px 12px;font-size:13px;border:1px solid var(--line);}
+  .eofb.on{display:block;} .eofb.ok{background:var(--correct-bg);border-color:#bfe3de;color:#0a544d;} .eofb.no{background:var(--wrong-bg);border-color:#f0c7d0;color:#8a1f34;}
+  .eofb .lb{font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.04em;margin-right:6px;}
+
+  /* MCQ */
+  .qcard{border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:15px 16px;margin-bottom:12px;}
+  .qcard .qn{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin:0 0 6px;}
+  .qcard .weak{background:var(--wrong-bg);border:1px solid #f0c7d0;border-radius:9px;padding:9px 12px;font-size:13px;color:#8a1f34;margin:0 0 10px;}
+  .qcard .weak b{text-transform:uppercase;font-size:10.5px;letter-spacing:.04em;}
+  .qcard .qt{font-size:14px;font-weight:700;color:var(--ink);margin:0 0 10px;}
+  .opts{display:flex;flex-direction:column;gap:9px;}
+  .optbtn{appearance:none;text-align:left;font:inherit;border:2px solid var(--line);background:#fff;border-radius:11px;padding:12px 14px;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:.12s;display:flex;align-items:flex-start;gap:10px;}
+  .optbtn:hover{border-color:#e0b39f;background:var(--surface-2);} .optbtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .optbtn .rb{width:19px;height:19px;flex:0 0 19px;margin-top:1px;border:2px solid #ccbca9;border-radius:50%;}
+  .optbtn.sel{border-color:var(--brand);background:#fbeee7;} .optbtn.sel .rb{background:var(--brand);border-color:var(--brand);}
+  .optbtn.ok{border-color:#7fcbc3;background:var(--correct-bg);color:#0a544d;} .optbtn.ok .rb{background:var(--correct);border-color:var(--correct);}
+  .optbtn.bad{border-color:#e6a3b1;background:var(--wrong-bg);color:#8a1f34;} .optbtn.bad .rb{border-color:var(--wrong);}
+  .optbtn .mk{margin-left:auto;font-size:11px;font-weight:800;text-transform:uppercase;white-space:nowrap;}
+  .inlinefb{display:none;margin-top:10px;border-radius:11px;padding:10px 13px;font-size:13.5px;border:1px solid var(--line);}
+  .inlinefb.on{display:block;} .inlinefb.ok{background:var(--correct-bg);border-color:#bfe3de;color:#0a544d;} .inlinefb.no{background:var(--wrong-bg);border-color:#f0c7d0;color:#8a1f34;}
+  .inlinefb .lb{font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.04em;margin-right:6px;}
+
+  /* ordering */
+  .orderlist{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+  .orderlist li{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:11px 13px;}
+  .orderlist li.drag{opacity:.5;} .orderlist li.over{border-color:var(--brand);background:#fbeee7;}
+  .orderlist .rank{width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;}
+  .orderlist .otx{flex:1;font-size:13.5px;font-weight:600;color:var(--ink);}
+  .orderlist li.ok{border-color:#7fcbc3;background:var(--correct-bg);} .orderlist li.bad{border-color:#e6a3b1;background:var(--wrong-bg);}
+  .orderlist .omk{font-size:11px;font-weight:800;text-transform:uppercase;} .orderlist li.ok .omk{color:var(--correct);} .orderlist li.bad .omk{color:var(--wrong);}
+  .mv{display:flex;flex-direction:column;gap:4px;}
+  .mv button{appearance:none;width:32px;height:26px;border:1.5px solid var(--line);background:var(--surface-2);border-radius:7px;color:var(--brand);cursor:pointer;font-size:12px;display:grid;place-items:center;}
+  .mv button:hover{border-color:var(--brand);} .mv button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;} .mv button[disabled]{opacity:.4;cursor:not-allowed;}
+
+  /* builder */
+  .bpart{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 15px;margin-bottom:12px;}
+  .bpart .bh{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--brand-2);margin:0 0 9px;}
+  .assembled{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface-2);border-radius:11px;padding:14px 16px;margin-top:6px;font-size:14px;color:var(--ink);line-height:1.7;}
+  .assembled b{color:var(--brand-2);}
+
+  /* comparison / editing reference message */
+  .msgbox{border:1px solid var(--line);border-radius:11px;background:var(--surface-2);padding:14px 16px;margin:0 0 14px;font-size:14px;color:var(--ink);line-height:1.7;}
+  .msgbox .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);margin-bottom:6px;}
+
+  /* editing yes/no */
+  .checklist{display:grid;gap:10px;}
+  .ckrow{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .ckrow .qtx{flex:1 1 220px;font-size:14px;font-weight:600;color:var(--ink);}
+  .ynseg{display:flex;gap:8px;}
+  .ynseg button{appearance:none;font:inherit;font-weight:700;font-size:13px;padding:8px 16px;border-radius:9px;border:2px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;}
+  .ynseg button:hover{border-color:#e0b39f;} .ynseg button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .ynseg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .ckrow.ok{border-color:#7fcbc3;} .ckrow.bad{border-color:#e6a3b1;}
+  .ckrow .omk{font-size:11px;font-weight:800;text-transform:uppercase;white-space:nowrap;} .ckrow.ok .omk{color:var(--correct);} .ckrow.bad .omk{color:var(--wrong);}
+
+  .feedback{margin-top:14px;border-radius:12px;padding:14px 16px;border:1px solid var(--line);display:none;background:var(--surface-2);}
+  .feedback.on{display:block;}
+  .feedback .fhead{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;margin-bottom:5px;}
+  .feedback .fhead .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;}
+  .feedback.f-ok{background:var(--correct-bg);border-color:#bfe3de;} .feedback.f-ok .tag{background:#cde9e5;color:var(--correct);}
+  .feedback.f-part{background:var(--partial-bg);border-color:#ecd6a6;} .feedback.f-part .tag{background:#f2e3ba;color:var(--partial);}
+  .feedback.f-no{background:var(--wrong-bg);border-color:#f0c7d0;} .feedback.f-no .tag{background:#f6d2da;color:var(--wrong);}
+  .feedback p{margin:0;color:var(--ink-soft);font-size:14px;}
+
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .selnote{font-size:13px;color:var(--ink-faint);font-weight:600;}
+  .navbtns{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap;}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;padding:12px 20px;border-radius:11px;background:var(--brand);color:#fff;transition:.15s;font-size:14.5px;}
+  .btn:hover{background:#9c3f22;} .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}
+  .btn[disabled]{background:#d8c6b7;cursor:not-allowed;color:#f6f1e8;}
+  .btn.ghost{background:var(--surface);color:var(--brand);border:2px solid var(--brand);} .btn.ghost:hover{background:#fbeee7;}
+  .btn.ghost[disabled]{color:#c9ac9c;border-color:#ecdccf;background:var(--surface);}
+  .btn.slate{background:var(--brand-2);} .btn.slate:hover{background:#2e4870;}
+  .btn.small{padding:9px 15px;font-size:13.5px;}
+  .hidden{display:none !important;}
+
+  .confirm{border:1px solid #ecd6a6;background:var(--partial-bg);border-radius:12px;padding:13px 15px;margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .confirm p{margin:0;font-size:14px;color:#6e4408;font-weight:600;flex:1 1 240px;}
+
+  /* results */
+  .score-ring{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px;}
+  .ring{--p:0;width:120px;height:120px;border-radius:50%;flex:0 0 120px;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),#ece1d0 0);}
+  .ring .inner{width:94px;height:94px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center;}
+  .ring .num{font-size:24px;font-weight:800;color:var(--ink);line-height:1;} .ring .den{font-size:11px;color:var(--ink-faint);}
+  .score-msg h2{margin:0 0 4px;font-size:21px;} .score-msg p{margin:0;color:var(--ink-soft);}
+  .breakdown{display:grid;gap:10px;margin:8px 0 16px;}
+  .brk{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 15px;}
+  .brk .bname{font-weight:700;font-size:14px;color:var(--ink);flex:1;} .brk .bnum{font-weight:800;font-size:14px;color:var(--brand);}
+  .brk .btrack{flex:0 0 100px;height:8px;background:#ece1d0;border-radius:999px;overflow:hidden;} .brk .btrack span{display:block;height:100%;background:var(--brand-2);border-radius:999px;}
+  @media(max-width:520px){.brk .btrack{display:none;}}
+  footer.note{margin-top:22px;text-align:center;font-size:12px;color:var(--ink-faint);}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <span class="uni">Nexford University</span>
+    <span class="course-chip">BUS4250 · Practice Activity</span>
+  </header>
+
+  <!-- WELCOME -->
+  <section class="hero" id="hero" aria-labelledby="mainTitle">
+    <span class="kick">Strategic Decision Communication</span>
+    <h1 id="mainTitle">Silver Ridge Strategic Message Studio</h1>
+    <p>You are preparing Silver Ridge's final strategic message for senior leadership. Your task is to select the most important evidence, explain what it means, acknowledge what remains uncertain, and communicate a practical next step.</p>
+    <span class="meta">⏱️ Estimated time: about 10–15 minutes · Focus: communicating an evidence-based recommendation.</span>
+  </section>
+
+  <section class="panel" id="welcome" aria-labelledby="wHead">
+    <p class="eyebrow">Your Role</p>
+    <h2 class="q" id="wHead">Turn the investigation into a clear message</h2>
+    <div class="scenario">
+      <p>Silver Ridge's strategy team has finished its investigation. Strategic analysis only creates value when leaders can clearly see the business issue, the strongest evidence, what it means, what's still uncertain, and the recommended next step. You'll build exactly that — concise, objective, and evidence-based.</p>
+    </div>
+    <p class="lead">Move through eight short stages with Continue / Back. You can revise answers to improve them, and your progress is kept while this page stays open.</p>
+    <div class="actions"><span></span><div class="navbtns"><button class="btn" id="startBtn" type="button">Start activity</button></div></div>
+  </section>
+
+  <!-- APP -->
+  <section class="panel hidden" id="app" aria-labelledby="stgHead">
+    <ol class="stepper" id="stepper" aria-label="Eight stages">
+      <li data-s="1"><span class="dot" aria-hidden="true">1</span><span class="lab">Brief</span></li>
+      <li data-s="2"><span class="dot" aria-hidden="true">2</span><span class="lab">Focus</span></li>
+      <li data-s="3"><span class="dot" aria-hidden="true">3</span><span class="lab">Evidence</span></li>
+      <li data-s="4"><span class="dot" aria-hidden="true">4</span><span class="lab">Improve</span></li>
+      <li data-s="5"><span class="dot" aria-hidden="true">5</span><span class="lab">Order</span></li>
+      <li data-s="6"><span class="dot" aria-hidden="true">6</span><span class="lab">Build</span></li>
+      <li data-s="7"><span class="dot" aria-hidden="true">7</span><span class="lab">Compare</span></li>
+      <li data-s="8"><span class="dot" aria-hidden="true">8</span><span class="lab">Edit</span></li>
+    </ol>
+    <div class="progress">
+      <div class="meta"><span id="stgLabel">Stage 1 of 8 · Communication Brief</span><span id="stgCount"></span></div>
+      <div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="progFill" style="width:0%"></span></div>
+    </div>
+    <div id="stgBody" style="margin-top:16px;"></div>
+    <div class="feedback" id="stgFb" role="status" aria-live="polite">
+      <div class="fhead"><span class="tag" id="fbTag"></span><span id="fbTitle"></span></div>
+      <p id="fbBody"></p>
+    </div>
+    <div class="actions">
+      <span class="selnote" id="selNote" aria-live="polite"></span>
+      <div class="navbtns">
+        <button class="btn ghost" id="backBtn" type="button">← Back</button>
+        <button class="btn" id="nextBtn" type="button" disabled>Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="panel hidden" id="results" aria-labelledby="resHead" tabindex="-1">
+    <p class="eyebrow">Results</p>
+    <h2 class="q" id="resHead">Message Studio Summary</h2>
+    <div class="score-ring">
+      <div class="ring" id="ring"><div class="inner"><div class="num" id="scorePct">0%</div><div class="den">overall</div></div></div>
+      <div class="score-msg"><h2 id="scoreHeadline">Complete</h2><p id="scoreSub"></p></div>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="msgbox" id="modelMsgWrap"><div class="lbl">Model strategic message</div><div id="modelMsg"></div></div>
+    <div class="actions"><span></span><div class="navbtns">
+      <button class="btn ghost" id="reviewBtn" type="button">Review message</button>
+      <button class="btn slate" id="restartBtn" type="button">↻ Restart activity</button>
+    </div></div>
+    <div class="confirm hidden" id="confirmBar" role="alertdialog" aria-label="Confirm restart">
+      <p>Restart the activity? Your current answers will be cleared.</p>
+      <button class="btn small" id="confirmYes" type="button">Yes, restart</button>
+      <button class="btn ghost small" id="confirmNo" type="button">Cancel</button>
+    </div>
+  </section>
+
+  <footer class="note">Nexford University · BUS4250 Strategy &amp; Organizational Planning · Practice Activity</footer>
+</div>
+
+<script>
+"use strict";
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  var CHK='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ============================================================
+     CONTENT
+     ============================================================ */
+  var ELEMENTS=[
+    {t:"Business issue", d:"Why the recommendation is needed."},
+    {t:"Strongest evidence", d:"The most credible, relevant findings."},
+    {t:"Strategic insight", d:"What the evidence reveals and why it matters."},
+    {t:"Remaining uncertainty", d:"Questions still to investigate."},
+    {t:"Recommended next step", d:"A practical, evidence-based action."}
+  ];
+
+  // Stage 2 — audience focus (multi-select). grade: strong / support / exclude
+  var FOCUS=[
+    {t:"Supplier compliance increased to 94%.", g:"strong"},
+    {t:"Manufacturing defects decreased by 16%.", g:"strong"},
+    {t:"Production efficiency improved.", g:"support"},
+    {t:"On-time delivery declined to 84%.", g:"strong"},
+    {t:"Customer satisfaction remained unchanged.", g:"strong"},
+    {t:"Late-delivery complaints increased by 21%.", g:"support"},
+    {t:"The employee survey received responses from 72% of production employees.", g:"exclude"},
+    {t:"The previous annual report was published 18 months ago.", g:"exclude"},
+    {t:"Some employees still require guidance on revised procedures.", g:"strong"},
+    {t:"One anonymous employee made an unsupported comment.", g:"exclude"}
+  ];
+
+  // Stage 3 — evidence or opinion
+  var EO=[
+    {t:"Supplier compliance increased from 78% to 94% after the governance changes.", ans:"Evidence-based communication",
+     fb:"Evidence-based — a verified, specific finding stated objectively."},
+    {t:"The new strategy is clearly the best decision the company has ever made.", ans:"Unsupported or subjective communication",
+     fb:"Subjective — a sweeping opinion with no supporting evidence."},
+    {t:"Delivery performance declined while customer satisfaction remained unchanged.", ans:"Evidence-based communication",
+     fb:"Evidence-based — two verified findings reported without exaggeration."},
+    {t:"Employees dislike the revised process and will probably refuse to follow it.", ans:"Unsupported or subjective communication",
+     fb:"Unsupported — it assumes feelings and predicts behavior the evidence does not show."},
+    {t:"The available evidence suggests that implementation challenges may be affecting delivery performance.", ans:"Evidence-based communication",
+     fb:"Evidence-based — a careful, qualified interpretation grounded in the findings."},
+    {t:"The supplier transition caused all remaining business problems.", ans:"Unsupported or subjective communication",
+     fb:"Overstated — it claims a single cause for everything, which the evidence does not support."}
+  ];
+  var EO_OPTS=["Evidence-based communication","Unsupported or subjective communication"];
+
+  // Stage 4 — message improvement
+  var IMPROVE=[
+    {weak:"Supplier compliance improved, defects decreased, delivery declined, and customer satisfaction stayed the same.",
+     correct:"Silver Ridge achieved improvements in supplier compliance and product quality, but declining delivery performance and unchanged customer satisfaction indicate that broader organizational results remain incomplete.",
+     opts:["The strategy was successful because several measures improved.","Silver Ridge achieved improvements in supplier compliance and product quality, but declining delivery performance and unchanged customer satisfaction indicate that broader organizational results remain incomplete.","Several numbers changed after the supplier transition."],
+     fb:"The improved message connects the evidence to a balanced strategic meaning instead of listing facts or overstating success."},
+    {weak:"Employees are confused by the new procedures.",
+     correct:"Some employee feedback and manager observations indicate that additional implementation guidance may be needed.",
+     opts:["Some employee feedback and manager observations indicate that additional implementation guidance may be needed.","Employees cannot understand the new procedures.","The training program has completely failed."],
+     fb:"This version uses objective language and avoids overstating what the evidence shows."},
+    {weak:"Leadership should fix delivery immediately.",
+     correct:"A focused review of the delivery process should be completed to identify the causes of delays before additional strategic changes are introduced.",
+     opts:["Leadership must replace the entire delivery system.","A focused review of the delivery process should be completed to identify the causes of delays before additional strategic changes are introduced.","Delivery should improve soon."],
+     fb:"The recommended action is specific, practical, and supported by the available evidence."}
+  ];
+
+  // Stage 5 — ordering
+  var ORDER=[
+    {id:"o1", t:"Leadership needs to determine whether the changes improved overall organizational performance.", pos:1},
+    {id:"o2", t:"The supplier governance changes improved compliance and product quality.", pos:2},
+    {id:"o3", t:"Delivery performance declined, customer satisfaction remained unchanged, and some employees still require guidance.", pos:3},
+    {id:"o4", t:"The causes of the delivery delays have not yet been confirmed.", pos:4},
+    {id:"o5", t:"Conduct a focused review of delivery and implementation challenges before introducing additional changes.", pos:5}
+  ];
+
+  // Stage 6 — builder
+  var BUILD=[
+    {h:"Part 1 · Business Issue", correct:"Leadership needs to determine whether the recent supplier governance changes have improved overall organizational performance.",
+     opts:["Leadership needs to determine whether the recent supplier governance changes have improved overall organizational performance.","Silver Ridge has collected several reports.","The company needs a completely new strategy.","Some managers have different opinions."]},
+    {h:"Part 2 · Strongest Evidence", correct:"Supplier compliance increased to 94% and manufacturing defects decreased by 16%, while on-time delivery declined to 84% and customer satisfaction remained unchanged.",
+     opts:["Supplier compliance increased to 94% and manufacturing defects decreased by 16%, while on-time delivery declined to 84% and customer satisfaction remained unchanged.","Supplier compliance improved and everyone agrees the strategy worked.","Compliance rose, defects fell, efficiency improved, complaints changed, the survey had a 72% response rate, and a report exists.","Supplier compliance and product quality improved across the board."]},
+    {h:"Part 3 · Strategic Insight", correct:"The changes strengthened compliance and product quality, but delivery and implementation challenges may be limiting broader organizational results.",
+     opts:["The changes strengthened compliance and product quality, but delivery and implementation challenges may be limiting broader organizational results.","The strategy has completely succeeded.","The strategy has failed.","The data does not reveal anything useful."]},
+    {h:"Part 4 · Remaining Uncertainty", correct:"The organization has not yet confirmed the main causes of the delivery delays.",
+     opts:["The organization has not yet confirmed the main causes of the delivery delays.","There are no remaining uncertainties.","All employees oppose the revised procedures.","Customer satisfaction will decline next quarter."]},
+    {h:"Part 5 · Recommended Next Step", correct:"Conduct a focused review of the delivery process and employee implementation challenges before introducing additional strategic changes.",
+     opts:["Conduct a focused review of the delivery process and employee implementation challenges before introducing additional strategic changes.","Expand the strategy immediately.","Reverse every recent change.","Wait until all uncertainty disappears."]}
+  ];
+
+  // Stage 7 — comparison
+  var MODEL_MSG="Leadership needs to determine whether the recent supplier governance changes have improved overall organizational performance. Supplier compliance increased to 94% and manufacturing defects decreased by 16%, while on-time delivery declined to 84% and customer satisfaction remained unchanged. The changes strengthened compliance and product quality, but delivery and implementation challenges may be limiting broader organizational results. Because the causes of the delivery delays have not yet been confirmed, Silver Ridge should conduct a focused review of the delivery process and employee implementation challenges before introducing additional strategic changes.";
+  var COMPARE=[
+    {t:MODEL_MSG, correct:true, fb:"Strongest. It states the issue, selects the most relevant evidence, explains a balanced meaning, acknowledges the uncertainty, and ends with a practical, supported next step."},
+    {t:"The company has improved in several areas, but some results are not good. Leadership should investigate the situation.", correct:false, fb:"Too vague — it does not identify the strongest evidence or a specific action."},
+    {t:"Supplier compliance improved, defects declined, productivity increased, delivery declined, complaints increased, customer satisfaction stayed the same, and employees reported unclear procedures.", correct:false, fb:"This lists evidence without explaining its strategic meaning or recommending a clear next step."},
+    {t:"The strategy has failed because delivery performance declined. Leadership should replace the supplier process immediately.", correct:false, fb:"This overstates the evidence and recommends an unsupported action."}
+  ];
+
+  // Stage 8 — editing check
+  var EDIT=[
+    {q:"Is the business issue clear?", ans:"Yes"},
+    {q:"Is the strongest evidence included?", ans:"Yes"},
+    {q:"Is the strategic meaning explained?", ans:"Yes"},
+    {q:"Is uncertainty acknowledged?", ans:"Yes"},
+    {q:"Is the next step practical and supported?", ans:"Yes"},
+    {q:"Does the message include every detail collected during the investigation?", ans:"No"}
+  ];
+
+  /* ============================================================
+     STATE (session; back-safe + retry-friendly)
+     ============================================================ */
+  var screen=1;
+  var focusSel=[]; var focusChecked=false;
+  var eoAns={};
+  var impAns={};
+  var orderArr=shuffle(ORDER.map(function(o){return o.id;})); var orderChecked=false;
+  var buildAns={};
+  var compareAns=null;
+  var editAns={};
+  var ord={eo:{}, imp:[], build:[], compare:[]};
+
+  function buildOrders(){
+    EO.forEach(function(e,i){ ord.eo[i]=shuffle(EO_OPTS); });
+    ord.imp=IMPROVE.map(function(c){return shuffle(c.opts);});
+    ord.build=BUILD.map(function(b){return shuffle(b.opts);});
+    ord.compare=shuffle(COMPARE.map(function(c){return c.t;}));
+  }
+  function ordItem(id){ return ORDER.filter(function(o){return o.id===id;})[0]; }
+
+  /* ============================================================
+     CHROME
+     ============================================================ */
+  var LABELS=["Communication Brief","Audience Focus","Evidence or Opinion","Message Improvement","Message Ordering","Strategic Message Builder","Final Message Comparison","Final Editing Check"];
+  function setChrome(){
+    $("stepper").querySelectorAll("li").forEach(function(li){var s=parseInt(li.getAttribute("data-s"),10);
+      li.classList.toggle("done", s<screen); if(s===screen) li.setAttribute("aria-current","step"); else li.removeAttribute("aria-current");});
+    $("stgLabel").textContent="Stage "+screen+" of 8 · "+LABELS[screen-1];
+    document.querySelector("#app .bar").setAttribute("aria-valuenow",String(screen-1));
+    $("progFill").style.width=((screen-1)/8*100)+"%";
+    $("backBtn").disabled=(screen===1);
+    $("nextBtn").textContent=(screen===8)?"See results":"Continue →";
+    $("stgFb").className="feedback";
+  }
+  function render(){
+    setChrome();
+    var host=$("stgBody"); host.innerHTML="";
+    if(screen===1) renderBrief(host);
+    else if(screen===2) renderFocus(host);
+    else if(screen===3) renderEO(host);
+    else if(screen===4) renderImprove(host);
+    else if(screen===5) renderOrder(host);
+    else if(screen===6) renderBuild(host);
+    else if(screen===7) renderCompare(host);
+    else renderEdit(host);
+    updateNext();
+    var h=host.querySelector(".rhead"); if(h){ h.setAttribute("tabindex","-1"); h.focus(); }
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function setCount(txt){ $("stgCount").textContent=txt; $("selNote").textContent=txt; }
+
+  /* revisable MCQ (options stay clickable so learners can improve) */
+  function mcqCard(host, key, qn, extraHTML, question, options, chosen, correct, fb, onPick){
+    var card=el("div","qcard");
+    if(qn) card.appendChild(el("p","qn",qn));
+    if(extraHTML) card.appendChild(extraHTML);
+    card.appendChild(el("p","qt",question));
+    var box=el("div","opts"); box.setAttribute("role","radiogroup"); box.setAttribute("aria-label",question);
+    options.forEach(function(opt){
+      var b=el("button","optbtn"+(chosen===opt?" sel":"")); b.type="button";
+      var inner='<span class="rb" aria-hidden="true"></span><span>'+opt+'</span>';
+      if(chosen!=null){
+        if(opt===chosen){ b.classList.add(opt===correct?"ok":"bad"); inner+='<span class="mk">'+(opt===correct?"✓ Correct":"✗ Try again")+'</span>'; }
+        else if(chosen!==correct && opt===correct){ b.classList.add("ok"); inner+='<span class="mk">✓ Best</span>'; }
+      }
+      b.innerHTML=inner;
+      b.addEventListener("click",function(){ onPick(opt); });
+      box.appendChild(b);
+    });
+    card.appendChild(box);
+    if(chosen!=null){ var ok=(chosen===correct); var f=el("div","inlinefb on "+(ok?"ok":"no"));
+      f.innerHTML='<span class="lb">'+(ok?"✓ Correct":"✗ Reconsider")+'</span>'+fb; card.appendChild(f); }
+    host.appendChild(card);
+  }
+
+  /* ---------- Stage 1: brief ---------- */
+  function renderBrief(host){
+    host.appendChild(el("p","eyebrow","Stage 1 · Communication Brief"));
+    host.appendChild(el("h2","q rhead","Your communication goal"));
+    host.appendChild(el("div","goal","Prepare a concise, objective, evidence-based strategic message that helps senior leadership understand the results of the organizational investigation."));
+    host.appendChild(el("p","eyebrow","Use only these five communication elements"));
+    var grid=el("div","elgrid");
+    ELEMENTS.forEach(function(e,i){ var c=el("div","elc"); c.innerHTML='<span class="n">'+(i+1)+'</span><span><span class="et">'+e.t+'</span><br><span style="font-size:12.5px;color:var(--ink-faint)">'+e.d+'</span></span>'; grid.appendChild(c); });
+    host.appendChild(grid);
+    setCount("Review the brief");
+  }
+
+  /* ---------- Stage 2: audience focus ---------- */
+  function renderFocus(host){
+    host.appendChild(el("p","eyebrow","Stage 2 · Audience Focus"));
+    host.appendChild(el("h2","q rhead","What should the message emphasize?"));
+    host.appendChild(el("p","lead","Senior leadership needs strategic meaning, not every operational detail. Select the information that should receive the greatest emphasis, then check your focus."));
+    var grid=el("div","cards");
+    FOCUS.forEach(function(f,i){
+      var sel=focusSel.indexOf(i)!==-1;
+      var b=el("button","selcard"+(sel?" sel":"")+(focusChecked?" reveal g-"+f.g:"")); b.type="button"; b.setAttribute("aria-pressed", sel?"true":"false");
+      var inner='<span class="bx" aria-hidden="true">'+CHK+'</span>'+f.t;
+      if(focusChecked){ inner+='<span class="mk">'+(f.g==="strong"?"Emphasize":(f.g==="support"?"Supporting (optional)":"Leave out"))+'</span>'; }
+      b.innerHTML=inner;
+      b.addEventListener("click",function(){ if(focusChecked){ focusChecked=false; } toggleFocus(i); });
+      grid.appendChild(b);
+    });
+    host.appendChild(grid);
+    var act=el("div","actions"); act.appendChild(el("span","selnote","",""));
+    var nav=el("div","navbtns");
+    var chk=el("button","btn","Check focus"); chk.id="focusCheck"; chk.type="button"; chk.disabled=(focusSel.length===0);
+    chk.addEventListener("click",function(){ focusChecked=true; render(); showFocusFb(); updateNext(); });
+    nav.appendChild(chk); act.appendChild(nav); host.appendChild(act);
+    if(focusChecked) showFocusFb();
+    setCount(focusSel.length+" selected");
+  }
+  function toggleFocus(i){ var p=focusSel.indexOf(i); if(p===-1) focusSel.push(i); else focusSel.splice(p,1); render(); }
+  function showFocusFb(){
+    var strong=focusSel.filter(function(i){return FOCUS[i].g==="strong";}).length;
+    var excl=focusSel.filter(function(i){return FOCUS[i].g==="exclude";}).length;
+    var fb=$("stgFb"); fb.className="feedback on "+((strong===5&&excl===0)?"f-ok":"f-part");
+    $("fbTag").innerHTML=((strong===5&&excl===0)?"✓ Well focused":"↻ Review");
+    $("fbTitle").textContent="Emphasize decision-relevant evidence";
+    $("fbBody").textContent="Leadership needs the five decision-relevant findings: compliance up to 94%, defects down 16%, delivery down to 84%, satisfaction unchanged, and employees needing guidance. Production efficiency and late-delivery complaints are useful support but can overload the message. The 18-month-old report, the survey response rate, and the anonymous comment do not belong in the final message.";
+  }
+
+  /* ---------- Stage 3: evidence or opinion ---------- */
+  function renderEO(host){
+    host.appendChild(el("p","eyebrow","Stage 3 · Evidence or Opinion"));
+    host.appendChild(el("h2","q rhead","Is each statement evidence-based or subjective?"));
+    host.appendChild(el("p","lead","Classify each statement. Evidence-based communication reports verified findings or careful interpretation; subjective communication relies on opinion or overstatement."));
+    EO.forEach(function(e,i){
+      var card=el("div","eo");
+      card.appendChild(el("p","st","“"+e.t+"”"));
+      var seg=el("div","twoseg"); seg.setAttribute("role","group"); seg.setAttribute("aria-label","Classify statement "+(i+1));
+      ord.eo[i].forEach(function(opt){
+        var b=el("button",null,opt); b.type="button"; b.setAttribute("aria-pressed", eoAns[i]===opt?"true":"false");
+        b.addEventListener("click",function(){ eoAns[i]=opt; render(); });
+        seg.appendChild(b);
+      });
+      card.appendChild(seg);
+      if(eoAns[i]!=null){ var ok=(eoAns[i]===e.ans); var fb=el("div","eofb on "+(ok?"ok":"no"));
+        fb.innerHTML='<span class="lb">'+(ok?"✓ Correct":"✗ Reconsider")+'</span>'+e.fb; card.appendChild(fb); }
+      host.appendChild(card);
+    });
+    setCount(Object.keys(eoAns).length+" of "+EO.length+" classified");
+  }
+
+  /* ---------- Stage 4: message improvement ---------- */
+  function renderImprove(host){
+    host.appendChild(el("p","eyebrow","Stage 4 · Message Improvement"));
+    host.appendChild(el("h2","q rhead","Choose the strongest improved version"));
+    host.appendChild(el("p","lead","Each weak statement can be improved. Pick the version that best communicates evidence-based strategic meaning."));
+    IMPROVE.forEach(function(c,i){
+      var weak=el("div","weak",'<b>Weak version:</b> “'+c.weak+'”');
+      mcqCard(host,"imp"+i,"Challenge "+(i+1),weak,"Which improved version is strongest?",ord.imp[i],impAns[i]!=null?impAns[i]:null,c.correct,c.fb,function(opt){ impAns[i]=opt; render(); });
+    });
+    setCount(Object.keys(impAns).length+" of "+IMPROVE.length+" answered");
+  }
+
+  /* ---------- Stage 5: ordering ---------- */
+  function renderOrder(host){
+    host.appendChild(el("p","eyebrow","Stage 5 · Message Ordering"));
+    host.appendChild(el("h2","q rhead","Arrange the message in the clearest order"));
+    host.appendChild(el("p","lead","Put the five components into the sequence that communicates most clearly. Drag to reorder, or use the up/down buttons, then check your order."));
+    var ul=el("ul","orderlist"); ul.id="orderList";
+    drawOrder(ul);
+    host.appendChild(ul);
+    var act=el("div","actions"); act.appendChild(el("span","selnote","",""));
+    var nav=el("div","navbtns"); var chk=el("button","btn","Check order"); chk.id="orderCheck"; chk.type="button";
+    chk.addEventListener("click",checkOrder); nav.appendChild(chk); act.appendChild(nav); host.appendChild(act);
+    setCount(orderChecked?"Order checked":"Arrange the five components");
+  }
+  var dragFrom=null;
+  function drawOrder(ul){
+    ul.innerHTML="";
+    orderArr.forEach(function(id,i){
+      var it=ordItem(id);
+      var li=el("li"); li.setAttribute("data-id",id); li.setAttribute("tabindex","0"); li.setAttribute("aria-label",(i+1)+". "+it.t);
+      if(orderChecked){ var ok=(it.pos===i+1); li.classList.add(ok?"ok":"bad"); }
+      li.appendChild(el("span","rank",String(i+1)));
+      li.appendChild(el("span","otx",it.t));
+      if(orderChecked){ li.appendChild(el("span","omk", (it.pos===i+1)?"✓":"→ #"+it.pos)); }
+      else {
+        var mv=el("span","mv");
+        var up=el("button",null,"▲"); up.type="button"; up.setAttribute("aria-label","Move up"); up.disabled=(i===0); up.addEventListener("click",function(){ moveOrder(i,-1); });
+        var dn=el("button",null,"▼"); dn.type="button"; dn.setAttribute("aria-label","Move down"); dn.disabled=(i===orderArr.length-1); dn.addEventListener("click",function(){ moveOrder(i,1); });
+        mv.appendChild(up); mv.appendChild(dn); li.appendChild(mv);
+        li.setAttribute("draggable","true");
+        li.addEventListener("dragstart",function(e){ dragFrom=i; li.classList.add("drag"); try{e.dataTransfer.setData("text/plain",String(i));}catch(err){} });
+        li.addEventListener("dragend",function(){ li.classList.remove("drag"); });
+        li.addEventListener("dragover",function(e){ e.preventDefault(); li.classList.add("over"); });
+        li.addEventListener("dragleave",function(){ li.classList.remove("over"); });
+        li.addEventListener("drop",function(e){ e.preventDefault(); li.classList.remove("over"); if(dragFrom!=null&&dragFrom!==i){ var m=orderArr.splice(dragFrom,1)[0]; orderArr.splice(i,0,m); dragFrom=null; drawOrder(ul); } });
+      }
+      ul.appendChild(li);
+    });
+  }
+  function moveOrder(i,dir){ var j=i+dir; if(j<0||j>=orderArr.length) return; var t=orderArr[i]; orderArr[i]=orderArr[j]; orderArr[j]=t; if(orderChecked) orderChecked=false; drawOrder($("orderList")); }
+  function checkOrder(){
+    orderChecked=true; drawOrder($("orderList"));
+    var correct=0; orderArr.forEach(function(id,i){ if(ordItem(id).pos===i+1) correct++; });
+    var fb=$("stgFb"); fb.className="feedback on "+(correct===5?"f-ok":"f-part");
+    $("fbTag").innerHTML=(correct===5?"✓ Clear sequence":"↻ Review"); $("fbTitle").textContent=correct+" of 5 in the right place";
+    $("fbBody").textContent="A clear message opens with the business issue, presents the strongest evidence, explains the strategic meaning, acknowledges the remaining uncertainty, and closes with the recommended next step. That order lets leadership follow the reasoning from problem to action.";
+    updateNext();
+  }
+
+  /* ---------- Stage 6: builder ---------- */
+  function renderBuild(host){
+    host.appendChild(el("p","eyebrow","Stage 6 · Strategic Message Builder"));
+    host.appendChild(el("h2","q rhead","Build the message, one part at a time"));
+    host.appendChild(el("p","lead","Choose the strongest option for each part. Your selections assemble into a complete message below — revise any part to improve it."));
+    BUILD.forEach(function(b,i){
+      var part=el("div","bpart");
+      part.appendChild(el("p","bh",b.h));
+      var box=el("div","opts"); box.setAttribute("role","radiogroup"); box.setAttribute("aria-label",b.h);
+      ord.build[i].forEach(function(opt){
+        var btn=el("button","optbtn"+(buildAns[i]===opt?" sel":"")); btn.type="button";
+        var inner='<span class="rb" aria-hidden="true"></span><span>'+opt+'</span>';
+        if(buildAns[i]!=null){
+          if(opt===buildAns[i]){ btn.classList.add(opt===b.correct?"ok":"bad"); inner+='<span class="mk">'+(opt===b.correct?"✓ Strong":"✗ Try again")+'</span>'; }
+          else if(buildAns[i]!==b.correct && opt===b.correct){ btn.classList.add("ok"); inner+='<span class="mk">✓ Best</span>'; }
+        }
+        btn.innerHTML=inner;
+        btn.addEventListener("click",function(){ buildAns[i]=opt; render(); });
+        box.appendChild(btn);
+      });
+      part.appendChild(box);
+      host.appendChild(part);
+    });
+    // assembled preview
+    var chosenCount=Object.keys(buildAns).length;
+    if(chosenCount>0){
+      var wrap=el("div","assembled");
+      var labels=["Business issue","Strongest evidence","Strategic insight","Remaining uncertainty","Next step"];
+      var parts=[];
+      for(var i=0;i<BUILD.length;i++){ if(buildAns[i]) parts.push('<b>'+labels[i]+':</b> '+buildAns[i]); }
+      wrap.innerHTML='<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);margin-bottom:8px;">Your assembled message ('+chosenCount+' of 5 parts)</div>'+parts.join("<br><br>");
+      host.appendChild(wrap);
+    }
+    setCount(chosenCount+" of "+BUILD.length+" parts selected");
+  }
+
+  /* ---------- Stage 7: comparison ---------- */
+  function renderCompare(host){
+    host.appendChild(el("p","eyebrow","Stage 7 · Final Message Comparison"));
+    host.appendChild(el("h2","q rhead","Which message is most effective for senior leadership?"));
+    // learner's assembled message (reference)
+    var mine=[]; for(var i=0;i<BUILD.length;i++){ if(buildAns[i]) mine.push(buildAns[i]); }
+    if(mine.length===BUILD.length){
+      var ref=el("div","msgbox"); ref.innerHTML='<div class="lbl">Your assembled message (for reference)</div>'+mine.join(" ");
+      host.appendChild(ref);
+    }
+    host.appendChild(el("p","lead","Compare the options below and choose the one that best communicates to senior leadership."));
+    var correctT=COMPARE.filter(function(c){return c.correct;})[0].t;
+    var box=el("div","opts"); box.setAttribute("role","radiogroup"); box.setAttribute("aria-label","Message options");
+    ord.compare.forEach(function(t){
+      var c=COMPARE.filter(function(x){return x.t===t;})[0];
+      var b=el("button","optbtn"+(compareAns===t?" sel":"")); b.type="button";
+      var inner='<span class="rb" aria-hidden="true"></span><span>'+t+'</span>';
+      if(compareAns!=null){
+        if(t===compareAns){ b.classList.add(c.correct?"ok":"bad"); inner+='<span class="mk">'+(c.correct?"✓ Most effective":"✗ Try again")+'</span>'; }
+        else if(compareAns!==correctT && c.correct){ b.classList.add("ok"); inner+='<span class="mk">✓ Best</span>'; }
+      }
+      b.innerHTML=inner;
+      b.addEventListener("click",function(){ compareAns=t; render(); });
+      box.appendChild(b);
+    });
+    host.appendChild(box);
+    if(compareAns!=null){ var c=COMPARE.filter(function(x){return x.t===compareAns;})[0];
+      var fb=$("stgFb"); fb.className="feedback on "+(c.correct?"f-ok":"f-no");
+      $("fbTag").innerHTML=(c.correct?"✓ Most effective":"↻ Reconsider"); $("fbTitle").textContent="Message effectiveness";
+      $("fbBody").textContent=c.fb+(c.correct?"":" The most effective message is balanced, concise, objective, and ends with a specific, supported action."); }
+    setCount(compareAns!=null?"Answered":"Choose the most effective message");
+  }
+
+  /* ---------- Stage 8: editing check ---------- */
+  function renderEdit(host){
+    host.appendChild(el("p","eyebrow","Stage 8 · Final Editing Check"));
+    host.appendChild(el("h2","q rhead","Review the message against five checks"));
+    var ref=el("div","msgbox"); ref.innerHTML='<div class="lbl">The strategic message</div>'+MODEL_MSG; host.appendChild(ref);
+    var list=el("div","checklist");
+    EDIT.forEach(function(e,i){
+      var row=el("div","ckrow");
+      if(editAns[i]!=null){ var ok=(editAns[i]===e.ans); row.classList.add(ok?"ok":"bad"); }
+      row.appendChild(el("span","qtx",e.q));
+      var seg=el("div","ynseg"); seg.setAttribute("role","group"); seg.setAttribute("aria-label",e.q);
+      ["Yes","No"].forEach(function(v){
+        var b=el("button",null,v); b.type="button"; b.setAttribute("aria-pressed", editAns[i]===v?"true":"false");
+        b.addEventListener("click",function(){ editAns[i]=v; render(); });
+        seg.appendChild(b);
+      });
+      row.appendChild(seg);
+      if(editAns[i]!=null){ row.appendChild(el("span","omk", editAns[i]===e.ans?"✓":"✗")); }
+      list.appendChild(row);
+    });
+    host.appendChild(list);
+    if(Object.keys(editAns).length===EDIT.length){
+      var correct=EDIT.filter(function(e,i){return editAns[i]===e.ans;}).length;
+      var fb=$("stgFb"); fb.className="feedback on "+(correct===EDIT.length?"f-ok":"f-part");
+      $("fbTag").innerHTML=(correct===EDIT.length?"✓ Ready to send":"↻ Review"); $("fbTitle").textContent="Editing check";
+      $("fbBody").textContent="A strong message answers Yes to the first five checks — clear issue, strongest evidence, explained meaning, acknowledged uncertainty, and a practical next step — and No to the last: effective strategic communication prioritizes decision-relevant evidence instead of including every detail.";
+    }
+    setCount(Object.keys(editAns).length+" of "+EDIT.length+" checked");
+  }
+
+  /* ---------- Next gating ---------- */
+  function complete(s){
+    if(s===1) return true;
+    if(s===2) return focusChecked;
+    if(s===3) return Object.keys(eoAns).length===EO.length;
+    if(s===4) return Object.keys(impAns).length===IMPROVE.length;
+    if(s===5) return orderChecked;
+    if(s===6) return Object.keys(buildAns).length===BUILD.length;
+    if(s===7) return compareAns!=null;
+    if(s===8) return Object.keys(editAns).length===EDIT.length;
+    return false;
+  }
+  function updateNext(){ $("nextBtn").disabled=!complete(screen); }
+  function next(){ if(!complete(screen)) return; if(screen<8){ screen++; render(); } else showResults(); }
+  function back(){ if(screen>1){ screen--; render(); } }
+
+  /* ============================================================
+     SCORING (from stored answers => back-safe + retry-friendly)
+     total 100 across six areas
+     ============================================================ */
+  function scores(){
+    // Evidence selection (Audience Focus) /15: strong *3 minus exclude *3, clamp
+    var strong=focusSel.filter(function(i){return FOCUS[i].g==="strong";}).length;
+    var excl=focusSel.filter(function(i){return FOCUS[i].g==="exclude";}).length;
+    var evSel=Math.max(0, Math.min(15, strong*3 - excl*3));
+    // Objective language (Evidence/Opinion) /15
+    var eoC=EO.filter(function(e,i){return eoAns[i]===e.ans;}).length; var objLang=Math.round(eoC/EO.length*15);
+    // Message improvement /15
+    var impC=IMPROVE.filter(function(c,i){return impAns[i]===c.correct;}).length; var msgImp=Math.round(impC/IMPROVE.length*15);
+    // Logical organization (ordering) /15
+    var ordC=0; orderArr.forEach(function(id,i){ if(ordItem(id).pos===i+1) ordC++; }); var logOrg=Math.round(ordC/5*15);
+    // Strategic meaning (builder) /25
+    var bC=BUILD.filter(function(b,i){return buildAns[i]===b.correct;}).length; var strMean=Math.round(bC/BUILD.length*25);
+    // Actionable recommendation (comparison /10 + editing /5)
+    var compOK=(compareAns===COMPARE.filter(function(c){return c.correct;})[0].t)?10:0;
+    var edC=EDIT.filter(function(e,i){return editAns[i]===e.ans;}).length; var edPts=Math.round(edC/EDIT.length*5);
+    var actRec=compOK+edPts;
+
+    var areas=[
+      {name:"Evidence selection", got:evSel, max:15},
+      {name:"Objective language", got:objLang, max:15},
+      {name:"Message improvement", got:msgImp, max:15},
+      {name:"Logical organization", got:logOrg, max:15},
+      {name:"Strategic meaning", got:strMean, max:25},
+      {name:"Actionable recommendation", got:actRec, max:15}
+    ];
+    var got=areas.reduce(function(a,x){return a+x.got;},0);
+    return {areas:areas, pct:got};
+  }
+  function showResults(){
+    $("app").classList.add("hidden"); $("results").classList.remove("hidden");
+    var r=scores();
+    $("scorePct").textContent=r.pct+"%"; $("ring").style.setProperty("--p", r.pct);
+    var head, sub;
+    if(r.pct>=85){ head="Strong performance"; sub="You communicated a balanced strategic message that connects evidence, insight, uncertainty, and action clearly."; }
+    else if(r.pct>=70){ head="Developing performance"; sub="You selected several relevant findings, but review how objective language and clear interpretation improve strategic communication."; }
+    else { head="Needs review"; sub="Review how strong strategic messages prioritize evidence, explain its meaning, avoid unsupported claims, and conclude with a practical next step."; }
+    $("scoreHeadline").textContent=head; $("scoreSub").textContent=sub;
+    var bd=$("breakdown"); bd.innerHTML="";
+    r.areas.forEach(function(x){ bd.appendChild(brk(x.name,x.got,x.max)); });
+    $("modelMsg").textContent=MODEL_MSG;
+    $("confirmBar").classList.add("hidden");
+    $("results").focus(); window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function brk(name,got,max){ var d=el("div","brk"); var pctw=Math.round(got/max*100);
+    d.innerHTML='<span class="bname">'+name+'</span><span class="btrack" aria-hidden="true"><span style="width:'+pctw+'%"></span></span><span class="bnum">'+got+' / '+max+'</span>'; return d; }
+
+  function reviewMessage(){ $("results").classList.add("hidden"); $("app").classList.remove("hidden"); screen=6; render(); }
+
+  /* ---------- start / reset ---------- */
+  function resetState(){ screen=1; focusSel=[]; focusChecked=false; eoAns={}; impAns={}; orderArr=shuffle(ORDER.map(function(o){return o.id;})); orderChecked=false; buildAns={}; compareAns=null; editAns={}; buildOrders(); }
+  function begin(){ resetState(); $("hero").classList.add("hidden"); $("welcome").classList.add("hidden"); $("results").classList.add("hidden"); $("app").classList.remove("hidden"); render(); }
+  function doRestart(){ resetState(); $("results").classList.add("hidden"); $("app").classList.add("hidden"); $("hero").classList.remove("hidden"); $("welcome").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); $("startBtn").focus(); }
+
+  /* ---------- wire up ALL fixed buttons ---------- */
+  $("startBtn").addEventListener("click", begin);
+  $("nextBtn").addEventListener("click", next);
+  $("backBtn").addEventListener("click", back);
+  $("reviewBtn").addEventListener("click", reviewMessage);
+  $("restartBtn").addEventListener("click", function(){ $("confirmBar").classList.remove("hidden"); $("confirmYes").focus(); });
+  $("confirmNo").addEventListener("click", function(){ $("confirmBar").classList.add("hidden"); $("restartBtn").focus(); });
+  $("confirmYes").addEventListener("click", doRestart);
+})();
+</script>
+</body>
+</html>
